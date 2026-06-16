@@ -5082,8 +5082,7 @@ class ModListPanel(ModListFilterPanelMixin, ModListDownloadBarMixin,
                 lambda mns=list(c.quick_update_names): self._quick_update_mods(mns))
 
         # Reinstall Mod
-        if (c.is_real_mod and not c.is_multi
-                and ctx_meta is not None and c.archive_path is not None):
+        if c.is_real_mod and not c.is_multi and ctx_meta is not None:
             menu.add_command("Reinstall Mod",
                 lambda nc=mod_name, ap=c.archive_path: self._reinstall_mod(nc, ap))
 

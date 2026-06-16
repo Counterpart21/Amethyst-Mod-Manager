@@ -771,7 +771,7 @@ class ModListNexusActionsMixin:
             parent=app,
         )
 
-    def _reinstall_mod(self, mod_name: str, archive_path: Path) -> None:
+    def _reinstall_mod(self, mod_name: str, archive_path: Path | None) -> None:
         """Reinstall a mod from its recorded installation archive."""
         app = self.winfo_toplevel()
         topbar = getattr(app, "_topbar", None)
@@ -779,9 +779,18 @@ class ModListNexusActionsMixin:
         if game is None or not game.is_configured():
             self._log("Reinstall: No configured game selected.")
             return
-        if not archive_path.is_file():
-            self._log(f"Reinstall: Archive not found — {archive_path}")
-            return
+        if archive_path is None or not archive_path.is_file():
+            import tkinter.filedialog as fd
+            chosen = fd.askopenfilename(
+                title=f"Locate archive for '{mod_name}'",
+                filetypes=[("Archives", "*.7z *.zip *.rar *.tar *.gz *.bz2 *.xz"), ("All files", "*")],
+            )
+            if not chosen:
+                return
+            archive_path = Path(chosen)
+            if not archive_path.is_file():
+                self._log(f"Reinstall: Selected file not found — {archive_path}")
+                return
         self._log(f"Reinstalling '{mod_name}' from {archive_path.name}…")
         status_bar = getattr(app, "_status", None)
 
